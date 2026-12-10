@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Gemera</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#070b12;--card:#0e1621;--tx:#e6edf5;--mut:#7d8ea1;--br:#1b2838;--ac:#16d18a;--ac2:#8a6bff;--bad:#ff5470;--warn:#f5b73b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 520px at 12% -10%,rgba(138,107,255,.2),transparent),radial-gradient(900px 520px at 100% 0,rgba(22,209,138,.16),transparent),var(--bg);background-attachment:fixed;color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:960px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.logo{font-size:26px;font-weight:800;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{width:auto;flex:1;min-width:130px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0)),var(--card);border:1px solid var(--br);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.banner{border:2px solid var(--ac);cursor:pointer}
+h2{margin:0 0 10px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+.grid .card{margin:0}
+.l,.note{color:var(--mut);font-size:13px}.v{font-size:22px;font-weight:750}
+.up{color:var(--ac)}.dn{color:var(--bad)}.wt{color:var(--warn)}
+label{display:block;color:var(--mut);font-size:13px;margin:10px 0 4px}
+input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit}
+.btn{background:linear-gradient(90deg,var(--ac),#12b7a0);color:#04130d;border:0;padding:10px 16px;border-radius:10px;cursor:pointer;font:inherit;font-weight:600;margin-top:12px}
+.btn.s{padding:6px 10px;margin:0;font-size:13px}.btn.r{background:var(--bad);color:#fff}.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--br)}
+.btn:disabled{opacity:.5}
+.tabs{display:flex;gap:6px}.tabs button{background:var(--card);border:1px solid var(--br);color:var(--tx);padding:8px 14px;border-radius:10px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--ac);border-color:var(--ac);color:#04130d}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--br);white-space:nowrap}th{color:var(--mut);font-weight:500}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;border:1px solid var(--br)}.tag.ok{color:var(--ac);border-color:var(--ac)}.tag.no{color:var(--bad);border-color:var(--bad)}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:var(--bad);color:#fff;padding:10px 16px;border-radius:12px;z-index:70;max-width:90%}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;cursor:pointer}
+#ov img{max-width:100%;max-height:100%;border-radius:10px}
+svg{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+<div class="w">
+<header>
+  <div><div class="logo">◆ GEMERA</div><div class="note">Биржа акций Arizona RP</div></div>
+  <div class="row"><div class="tabs"><button id="t1" class="on">Рынок</button><button id="t2" class="hide">Админ-панель</button></div><span id="auth" class="row note"></span></div>
+</header>
+<div id="top" class="card banner hide"></div>
+
+<div id="p1">
+  <div class="grid" id="stats"></div>
+  <div class="card"><h2>Курс акции GMR</h2><div id="chart"></div></div>
+
+  <div class="card" id="login"><h2>Вход на сайт</h2>
+    <div class="row"><input id="em" type="email" placeholder="Почта"><input id="pw" type="password" placeholder="Пароль (от 6 символов)"></div>
+    <div class="row"><button class="btn" id="bin">Войти</button><button class="btn g" id="bup">Регистрация</button></div></div>
+
+  <div class="card" id="buyc"><h2>Купить акции</h2>
+    <label>Способ оплаты</label><div class="tabs" id="meth"><button class="on" data-m="pay">Передача игроку</button><button data-m="fam">Взнос в семью</button></div>
+    <div class="note" id="mnote" style="margin-top:6px"></div>
+    <label>Ваш ник на Arizona (Имя_Фамилия)</label><input id="nick" maxlength="32" placeholder="Nick_Name">
+    <label>Сколько виртов вкладываете</label><input id="virts" type="number" min="1">
+    <div class="note" id="est" style="margin-top:8px"></div>
+    <label id="plab"></label><input id="proof" type="file" accept="image/*">
+    <img id="pprev" class="hide" alt="" style="max-width:240px;border-radius:10px;margin-top:8px">
+    <button class="btn" id="buy">Оставить заявку</button></div>
+
+  <div class="card" id="sellc"><h2>Вывести акции</h2><div class="note" id="avail"></div>
+    <label>Сколько акций вывести</label><input id="sShares" type="number" min="1">
+    <div class="note" id="sEst" style="margin-top:8px"></div>
+    <button class="btn" id="sell">Оставить заявку на вывод</button></div>
+
+  <div class="card" id="minec"><h2>Мои заявки</h2><div class="tw" id="mine"></div></div>
+  <div class="card"><h2>Акционеры</h2><div class="tw" id="hold"></div></div>
+  <div class="card"><h2>Последние сделки</h2><div class="tw" id="deals"></div></div>
+</div>
+
+<div id="p2" class="hide">
+  <div class="card"><h2>Управление акцией</h2>
+    <div class="row"><div><label>Цена акции (вирт)</label><input id="aPrice" type="number" step="any"></div>
+    <div><label>Ник для переводов</label><input id="aPay"></div>
+    <div><label>Семья для взносов</label><input id="aFam"></div></div>
+    <div class="row"><div><label>Макс. рост (%)</label><input id="aUp" type="number"></div>
+    <div><label>Макс. падение (%)</label><input id="aDown" type="number"></div>
+    <div><label>Глубина рынка (акций)</label><input id="aDepth" type="number"></div></div>
+    <div class="note" style="margin-top:8px">Покупка поднимает цену, вывод опускает. Сделка размером с глубину рынка двигает цену на половину максимума.</div>
+    <button class="btn" id="aSave">Сохранить</button></div>
+  <div class="card"><h2>Заявки на покупку</h2><div class="note">Проверьте в игре, что вирты пришли, введите реальную сумму и подтвердите.</div><div class="tw" id="aBuys"></div></div>
+  <div class="card"><h2>Заявки на вывод</h2><div class="note">Сначала переведите вирты игроку, потом подтвердите. Цена упадёт автоматически.</div><div class="tw" id="aSells"></div></div>
+  <div class="card"><h2>Акционеры: забрать акции</h2><div class="tw" id="aHold"></div></div>
+  <div class="card"><h2>Выдать акции вручную</h2><div class="row"><input id="mNick" placeholder="Ник"><input id="mVirts" type="number" placeholder="Вирты"><button class="btn s" id="mGo">Выдать</button></div></div>
+</div>
+</div>
+<div id="toast" class="toast hide"></div>
+<div id="ov" class="hide"><img id="ovimg" alt=""></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://qtgukcbczvofqgqsscui.supabase.co','sb_publishable_a4WsUQh4qM8-l-kELZIBdA_KV2L8s_S');
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2});
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const cl=(x,m)=>Math.max(0,Math.min(m,+x||0));
+let U=null,ADM=false,S={price:100,pay_to:'',fam:'',up:25,down:40,dsh:20000000,history:[]},R=[],SL=[],D=[],proof='',method='pay',avail=0;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(window._t);window._t=setTimeout(()=>t.classList.add('hide'),4500)};
+function table(h,rows){if(!rows.length)return el('div','Пока пусто','note');const t=el('table'),r0=el('tr');h.forEach(x=>r0.append(el('th',x)));t.append(r0);rows.forEach(r=>{const tr=el('tr');r.forEach(c=>{const td=el('td');if(c instanceof Node)td.append(c);else td.textContent=c;tr.append(td)});t.append(tr)});return t}
+const tag=s=>el('span',s==='ok'?'Выдано':s==='rejected'?'Отклонено':'Ожидает','tag '+(s==='ok'?'ok':s==='rejected'?'no':'wt'));
+const sg=d=>(d.type==='sell'||d.type==='take')?-1:1;
+function holders(){const m={};let tot=0,mine=0;D.forEach(d=>{if(d.status!=='ok')return;const k=d.nick.toLowerCase(),n=sg(d)*d.shares;m[k]=m[k]||{nick:d.nick,sh:0,v:0,uid:''};m[k].sh+=n;if(d.type==='buy')m[k].v+=Number(d.virts);if(d.uid)m[k].uid=d.uid;tot+=n;if(U&&d.uid===U.id)mine+=n});return{list:Object.values(m).filter(x=>x.sh>0).sort((a,b)=>b.sh-a.sh),tot,mine}}
+function movePrice(n,dir){const f=n/(n+Math.max(1,S.dsh)),c=(dir>0?S.up:S.down)/100;return Math.max(.01,Math.round(S.price*(dir>0?1+c*f:1-c*f)*100)/100)}
+async function savePrice(np){if(np===S.price)return;const{error}=await sb.from('settings').update({price:np,history:[...(S.history||[]).slice(-59),{t:Date.now(),p:np}]}).eq('id',1);if(error)toast(error.message)}
+function compress(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onerror=()=>rej();img.onload=()=>{URL.revokeObjectURL(u);let sc=Math.min(1,1100/Math.max(img.width,img.height)),q=.7;const c=document.createElement('canvas');for(let i=0;i<8;i++){c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));c.getContext('2d').drawImage(img,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<170000)return res(d);sc*=.8;q=Math.max(.4,q-.08)}res('')};img.src=u})}
+
+function chart(){
+  const h=(S.history&&S.history.length?S.history:[{t:Date.now(),p:S.price}]).slice(-60),W=760,H=240,L=8,R_=64,T=14,B=26,ps=h.map(x=>x.p),a=Math.min(...ps),b=Math.max(...ps),pad=((b-a)||b*.1||1)*.15,mn=a-pad,mx=b+pad;
+  const X=i=>L+(h.length>1?i*(W-L-R_)/(h.length-1):(W-L-R_)/2),Y=p=>T+(mx-p)/(mx-mn)*(H-T-B),col=ps[ps.length-1]>=ps[0]?'#16d18a':'#ff5470';
+  const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg');s.setAttribute('viewBox','0 0 '+W+' '+H);
+  const mk=(n,o,t)=>{const e=document.createElementNS(ns,n);for(const k in o)e.setAttribute(k,o[k]);if(t!=null)e.textContent=t;return e};
+  const df=mk('defs',{}),g=mk('linearGradient',{id:'gr',x1:0,y1:0,x2:0,y2:1});g.append(mk('stop',{offset:'0','stop-color':col,'stop-opacity':.35}),mk('stop',{offset:'1','stop-color':col,'stop-opacity':0}));df.append(g);s.append(df);
+  for(let i=0;i<5;i++){const v=mn+(mx-mn)*i/4,y=Y(v);s.append(mk('line',{x1:L,x2:W-R_,y1:y,y2:y,stroke:'#1b2838','stroke-dasharray':'3 4'}),mk('text',{x:W-R_+6,y:y+4,fill:'#7d8ea1','font-size':11},fmt(v)))}
+  let d='M'+X(0)+','+Y(ps[0]);for(let i=1;i<h.length;i++)d+=' L'+X(i)+','+Y(ps[i-1])+' L'+X(i)+','+Y(ps[i]);d+=' L'+(W-R_)+','+Y(ps[ps.length-1]);
+  s.append(mk('path',{d:d+' L'+(W-R_)+','+(H-B)+' L'+X(0)+','+(H-B)+' Z',fill:'url(#gr)'}),mk('path',{d,fill:'none',stroke:col,'stroke-width':2.5,'stroke-linejoin':'round'}));
+  const ly=Y(S.price);s.append(mk('rect',{x:W-R_,y:ly-10,width:R_-2,height:20,rx:4,fill:col}),mk('text',{x:W-R_+4,y:ly+4,fill:'#06130d','font-size':11,'font-weight':700},fmt(S.price)));
+  $('chart').replaceChildren(s)}
+
+function updM(){const f=method==='fam';$('mnote').textContent=f?'Внесите вирты в банк семьи «'+(S.fam||'название не указано')+'», затем загрузите скриншот взноса. Ник должен совпадать с тем, под которым вы вносили.':'Переведите вирты игроку '+(S.pay_to||'(ник не указан)')+' и загрузите скриншот баланса.';$('plab').textContent=f?'Скриншот взноса в семью: видно сумму и ваш ник (обязательно)':'Скриншот из игры: сколько у вас виртов (обязательно)'}
+function est(){updM();const v=Math.floor(+$('virts').value||0);$('est').textContent=v>0?'Вы получите примерно '+fmt(Math.floor(v/S.price))+' акций по цене '+fmt(S.price)+'. После покупки цена вырастет примерно до '+fmt(movePrice(Math.floor(v/S.price),1))+'.':'Цена 1 акции: '+fmt(S.price)+' вирт'}
+function sest(){const n=Math.floor(+$('sShares').value||0);$('sEst').textContent=n>0?'К выплате примерно '+fmt(Math.floor(n*S.price))+' вирт. После вывода цена упадёт примерно до '+fmt(movePrice(n,-1))+'.':''}
+function banner(t,x){const b=$('top');b.classList.remove('hide');b.onclick=()=>b.classList.add('hide');b.replaceChildren(el('b',t),el('div',x+' Нажмите, чтобы закрыть.'));window.scrollTo({top:0,behavior:'smooth'})}
+function proofBtn(r){const b=el('button','Скрин','btn s g');b.onclick=async()=>{b.disabled=true;const{data}=await sb.from('proofs').select('img').eq('request_id',r.id).maybeSingle();b.disabled=false;const d=data&&data.img;if(typeof d==='string'&&d.startsWith('data:image/jpeg;base64,')){$('ovimg').src=d;$('ov').classList.remove('hide')}else toast('Скрина нет')};return b}
+
+function render(){
+  const dm={};D.forEach(d=>dm[d.id]=d);
+  const H=holders(),h=S.history||[],prev=h.length>1?h[h.length-2].p:S.price,ch=prev?(S.price-prev)/prev*100:0,day=Date.now()-864e5;
+  const vol=D.filter(d=>d.status==='ok'&&Date.parse(d.created_at)>day).reduce((a,d)=>a+Number(d.virts),0);
+  const st=[['Цена акции',fmt(S.price)+' вирт',(ch>=0?'+':'')+ch.toFixed(1)+'%',ch>=0?'up':'dn'],['Объём 24ч',fmt(vol)+' вирт'],['Выпущено акций',fmt(H.tot)],['Капитализация',fmt(H.tot*S.price)+' вирт'],['Акционеров',fmt(H.list.length)]];
+  $('stats').replaceChildren(...st.map(([l,v,c,k])=>{const d=el('div',null,'card');d.append(el('div',l,'l'),el('div',v,'v'));if(c)d.append(el('div',c,k));return d}));
+  chart();est();sest();
+  ['login'].forEach(i=>$(i).classList.toggle('hide',!!U));
+  ['buyc','sellc','minec'].forEach(i=>$(i).classList.toggle('hide',!U));
+  $('t2').classList.toggle('hide',!ADM);if(!ADM)$('p2').classList.add('hide');
+  const out=el('button','Выйти','btn s g');out.onclick=()=>sb.auth.signOut();
+  $('auth').replaceChildren(...(U?[document.createTextNode(U.email+' '),out]:[]));
+  const me=U&&U.id;
+  const mine=[...R.filter(r=>r.uid===me).map(r=>({...r,k:'Покупка'})),...SL.filter(r=>r.uid===me).map(r=>({...r,k:'Вывод'}))].sort((a,b)=>b.created_at.localeCompare(a.created_at));
+  $('mine').replaceChildren(table(['Тип','Ник','Вирты','Акции','Статус'],mine.map(r=>{const d=dm[r.id],ok=d&&d.status==='ok',b=r.k==='Покупка';return[r.k,r.nick,b?fmt(r.virts):(ok?fmt(d.virts):'—'),b?(ok?fmt(d.shares):'—'):fmt(r.shares),tag(d?d.status:'wait')]})));
+  const pend=SL.filter(r=>r.uid===me&&!dm[r.id]).reduce((a,r)=>a+r.shares,0);avail=Math.max(0,H.mine-pend);
+  $('avail').textContent='У вас акций: '+fmt(H.mine)+(pend?' (на выводе: '+fmt(pend)+')':'')+'. Доступно для вывода: '+fmt(avail);
+  $('hold').replaceChildren(table(['#','Ник','Акций','Доля','Вложено'],H.list.map((x,i)=>[i+1,x.nick,fmt(x.sh),(x.sh/H.tot*100).toFixed(1)+'%',fmt(x.v)+' вирт'])));
+  $('deals').replaceChildren(table(['Дата','Тип','Ник','Вирты','Акции','Цена'],D.filter(d=>d.status==='ok').slice(0,10).map(d=>[new Date(d.created_at).toLocaleString('ru-RU'),el('b',d.type==='sell'?'Продажа':d.type==='take'?'Изъято':d.type==='give'?'Выдача':'Покупка',d.type==='sell'?'dn':d.type==='take'?'wt':'up'),d.nick,fmt(d.virts),fmt(d.shares),fmt(d.price)])));
+  if(!ADM)return;
+  if(!$('p2').contains(document.activeElement)){$('aPrice').value=S.price;$('aPay').value=S.pay_to||'';$('aFam').value=S.fam||'';$('aUp').value=S.up;$('aDown').value=S.down;$('aDepth').value=S.dsh}
+  $('aBuys').replaceChildren(table(['Ник','Способ','Заявка','Скрин','Получено','Акций','',''],R.filter(r=>!dm[r.id]).reverse().map(r=>{
+    const inp=el('input');inp.type='number';inp.value=r.virts;inp.style.width='130px';const sh=el('span',fmt(Math.floor(r.virts/S.price)));inp.oninput=()=>sh.textContent=fmt(Math.floor((+inp.value||0)/S.price));
+    const ok=el('button','Подтвердить','btn s'),no=el('button','Отклонить','btn s r');
+    ok.onclick=async()=>{const v=Math.floor(+inp.value||0),s=Math.floor(v/S.price);if(s<1)return toast('Слишком мало виртов для 1 акции');ok.disabled=true;const np=movePrice(s,1);
+      const{error}=await sb.from('deals').insert({id:r.id,type:'buy',uid:r.uid,nick:r.nick,virts:v,shares:s,price:S.price,status:'ok'});if(error)return toast(error.message);await savePrice(np);load()};
+    no.onclick=async()=>{no.disabled=true;await sb.from('deals').insert({id:r.id,type:'buy',uid:r.uid,nick:r.nick,shares:0,price:S.price,status:'rejected'});load()};
+    return[r.nick,r.method==='fam'?'Фама':'Передача',fmt(r.virts),proofBtn(r),inp,sh,ok,no]})));
+  $('aSells').replaceChildren(table(['Ник','Акций','К выплате','Цена после','',''],SL.filter(r=>!dm[r.id]).reverse().map(r=>{
+    const ok=el('button','Выплатил — подтвердить','btn s'),no=el('button','Отклонить','btn s r');
+    ok.onclick=async()=>{let have=0;D.forEach(d=>{if(d.status==='ok'&&d.uid===r.uid)have+=sg(d)*d.shares});if(have<r.shares)return toast('У игрока уже нет столько акций');ok.disabled=true;const np=movePrice(r.shares,-1);
+      const{error}=await sb.from('deals').insert({id:r.id,type:'sell',uid:r.uid,nick:r.nick,virts:Math.floor(r.shares*S.price),shares:r.shares,price:S.price,status:'ok'});if(error)return toast(error.message);await savePrice(np);load()};
+    no.onclick=async()=>{no.disabled=true;await sb.from('deals').insert({id:r.id,type:'sell',uid:r.uid,nick:r.nick,shares:0,price:S.price,status:'rejected'});load()};
+    return[r.nick,fmt(r.shares),fmt(Math.floor(r.shares*S.price))+' вирт',fmt(movePrice(r.shares,-1)),ok,no]})));
+  $('aHold').replaceChildren(table(['Ник','Акций','Сколько забрать',''],H.list.map(x=>{
+    const inp=el('input');inp.type='number';inp.value=x.sh;inp.style.width='120px';const b=el('button','Забрать','btn s r');
+    b.onclick=async()=>{const n=Math.floor(+inp.value||0);if(n<1||n>x.sh)return toast('Некорректное количество');b.disabled=true;await sb.from('deals').insert({type:'take',uid:x.uid||null,nick:x.nick,shares:n,price:S.price,status:'ok'});load()};
+    return[x.nick,fmt(x.sh),inp,b]})))}
+
+async function load(){
+  const[s,r,sl,d]=await Promise.all([sb.from('settings').select('*').eq('id',1).single(),sb.from('requests').select('*').order('created_at',{ascending:false}).limit(300),sb.from('sells').select('*').order('created_at',{ascending:false}).limit(300),sb.from('deals').select('*').order('created_at',{ascending:false}).limit(1000)]);
+  if(s.data)S={...s.data,price:+s.data.price,up:+s.data.up,down:+s.data.down,dsh:+s.data.dsh};
+  R=r.data||[];SL=sl.data||[];D=(d.data||[]).map(x=>({...x,virts:+x.virts,shares:+x.shares}));render()}
+async function chkAdmin(){ADM=false;if(U){const{data}=await sb.rpc('is_admin');ADM=data===true}}
+
+$('t1').onclick=()=>{$('p1').classList.remove('hide');$('p2').classList.add('hide');$('t1').classList.add('on');$('t2').classList.remove('on')};
+$('t2').onclick=()=>{$('p2').classList.remove('hide');$('p1').classList.add('hide');$('t2').classList.add('on');$('t1').classList.remove('on')};
+$('ov').onclick=()=>$('ov').classList.add('hide');
+$('bin').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)toast('Не удалось войти: '+error.message)};
+$('bup').onclick=async()=>{const{data,error}=await sb.auth.signUp({email:$('em').value.trim(),password:$('pw').value});if(error)toast(error.message);else if(!data.session)toast('Проверьте почту и подтвердите адрес, потом войдите')};
+document.querySelectorAll('#meth button').forEach(b=>b.onclick=()=>{method=b.dataset.m;document.querySelectorAll('#meth button').forEach(x=>x.classList.toggle('on',x===b));updM()});
+$('virts').oninput=est;$('sShares').oninput=sest;
+$('proof').onchange=async e=>{proof='';$('pprev').classList.add('hide');const f=e.target.files[0];if(!f)return;if(!/^image\//.test(f.type))return toast('Нужна картинка');try{proof=await compress(f)}catch(x){}if(!proof)return toast('Не удалось обработать скрин, попробуйте другой');$('pprev').src=proof;$('pprev').classList.remove('hide')};
+$('buy').onclick=async()=>{
+  const nick=$('nick').value.trim(),v=Math.floor(+$('virts').value||0);
+  if(!/^[A-Za-z0-9_.\-\[\]]{3,32}$/.test(nick))return toast('Введите ник латиницей, например Name_Surname');
+  if(v<S.price)return toast('Минимум для покупки — '+fmt(S.price)+' виртов (1 акция)');
+  if(!proof)return toast('Загрузите скриншот');
+  $('buy').disabled=true;const id=crypto.randomUUID();
+  let e=(await sb.from('requests').insert({id,nick,virts:v,method})).error;
+  if(!e)e=(await sb.from('proofs').insert({request_id:id,img:proof})).error;
+  $('buy').disabled=false;if(e)return toast('Ошибка: '+e.message);
+  banner('Заявка создана ✅','Зайдите на Arizona под ником '+nick+(method==='fam'?' и внесите '+fmt(v)+' виртов в банк семьи «'+(S.fam||'семья не указана')+'».':' и переведите '+fmt(v)+' виртов игроку '+(S.pay_to||'(ник владельца не указан)')+'.')+' После проверки владелец подтвердит, и акции появятся в «Мои заявки».');
+  proof='';$('proof').value='';$('pprev').classList.add('hide');$('virts').value='';load()};
+$('sell').onclick=async()=>{
+  const n=Math.floor(+$('sShares').value||0);if(n<1)return toast('Укажите, сколько акций вывести');if(n>avail)return toast('У вас нет столько акций. Доступно: '+fmt(avail));
+  const d=D.find(x=>x.uid===U.id&&x.status==='ok');if(!d)return toast('Акции не найдены');
+  $('sell').disabled=true;const{error}=await sb.from('sells').insert({nick:d.nick,shares:n});$('sell').disabled=false;
+  if(error)return toast('Ошибка: '+error.message);
+  banner('Заявка на вывод создана ✅','Вы выводите '+fmt(n)+' акций. После подтверждения владельцем на ник '+d.nick+' придёт примерно '+fmt(Math.floor(n*S.price))+' виртов.');$('sShares').value='';load()};
+$('aSave').onclick=async()=>{
+  const p=Math.round((+$('aPrice').value||0)*100)/100;if(p<=0)return toast('Цена должна быть больше 0');
+  const hist=p!==S.price?[...(S.history||[]).slice(-59),{t:Date.now(),p}]:S.history;
+  const{error}=await sb.from('settings').update({price:p,pay_to:$('aPay').value.trim(),fam:$('aFam').value.trim(),up:cl($('aUp').value,300),down:cl($('aDown').value,95),dsh:Math.max(1,Math.floor(+$('aDepth').value||20000000)),history:hist}).eq('id',1);
+  toast(error?error.message:'Сохранено');load()};
+$('mGo').onclick=async()=>{const n=$('mNick').value.trim(),v=Math.floor(+$('mVirts').value||0),s=Math.floor(v/S.price);if(!n||s<1)return toast('Укажите ник и сумму хотя бы на 1 акцию');
+  const{error}=await sb.from('deals').insert({type:'give',nick:n,virts:v,shares:s,price:S.price,status:'ok'});if(error)return toast(error.message);$('mNick').value='';$('mVirts').value='';load()};
+
+(async()=>{
+  const{data}=await sb.auth.getSession();U=data.session?data.session.user:null;await chkAdmin();await load();
+  sb.auth.onAuthStateChange(async(_e,s)=>{U=s?s.user:null;await chkAdmin();render()});
+  sb.channel('db').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(window._r);window._r=setTimeout(load,300)}).subscribe();
+})();
+</script>
+</body>
+</html>
