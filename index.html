@@ -51,7 +51,7 @@ svg{width:100%;height:auto;display:block}
 
   <div class="card" id="login"><h2>Вход на сайт</h2>
     <div class="row"><input id="em" placeholder="Имя (латиницей, например Nick_Name)" maxlength="40" autocomplete="username"><input id="pw" type="password" placeholder="Пароль (от 6 символов)"></div>
-    <div class="row"><button class="btn" id="bin">Войти</button><button class="btn g" id="bup">Регистрация</button></div></div>
+    <div class="row"><button class="btn" id="bin">Войти</button><button class="btn g hide" id="bup">Регистрация</button></div><div class="note" style="margin-top:8px">Впишите ник и пароль. Если такого ника ещё нет, аккаунт создастся сам.</div><div class="row" style="display:none"></div></div>
 
   <div class="card" id="buyc"><h2>Купить акции</h2>
     <label>Способ оплаты</label><div class="tabs" id="meth"><button class="on" data-m="pay">Передача игроку</button><button data-m="fam">Взнос в семью</button></div>
@@ -100,7 +100,7 @@ const fmt=n=>Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2});
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const cl=(x,m)=>Math.max(0,Math.min(m,+x||0));
 let U=null,ADM=false,S={price:100,pay_to:'',fam:'',up:25,down:40,dsh:20000000,history:[]},R=[],SL=[],D=[],proof='',method='pay',avail=0;
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(window._t);window._t=setTimeout(()=>t.classList.add('hide'),4500)};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(window._t);window._t=setTimeout(()=>t.classList.add('hide'),10000)};
 function table(h,rows){if(!rows.length)return el('div','Пока пусто','note');const t=el('table'),r0=el('tr');h.forEach(x=>r0.append(el('th',x)));t.append(r0);rows.forEach(r=>{const tr=el('tr');r.forEach(c=>{const td=el('td');if(c instanceof Node)td.append(c);else td.textContent=c;tr.append(td)});t.append(tr)});return t}
 const tag=s=>el('span',s==='ok'?'Выдано':s==='rejected'?'Отклонено':'Ожидает','tag '+(s==='ok'?'ok':s==='rejected'?'no':'wt'));
 const sg=d=>(d.type==='sell'||d.type==='take')?-1:1;
@@ -176,7 +176,15 @@ $('t1').onclick=()=>{$('p1').classList.remove('hide');$('p2').classList.add('hid
 $('t2').onclick=()=>{$('p2').classList.remove('hide');$('p1').classList.add('hide');$('t2').classList.add('on');$('t1').classList.remove('on')};
 $('ov').onclick=()=>$('ov').classList.add('hide');
 const mailOf=v=>{v=v.trim();return v.includes('@')?v:v.toLowerCase()+'@gemera.site'};
-$('bin').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:mailOf($('em').value),password:$('pw').value});if(error)toast('Не удалось войти: неверное имя или пароль')};
+$('bin').onclick=async()=>{const n=$('em').value.trim(),p=$('pw').value;if(!n||!p)return toast('Введите ник и пароль');
+  const r=await sb.auth.signInWithPassword({email:mailOf(n),password:p});if(!r.error)return;
+  if(!/invalid login/i.test(r.error.message))return toast('Не удалось войти: '+r.error.message);
+  if(n.includes('@'))return toast('Неверная почта или пароль');
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(n))return toast('Ник: 3–20 символов, только латиница, цифры и _');
+  if(p.length<6)return toast('Пароль — минимум 6 символов');
+  const s=await sb.auth.signUp({email:mailOf(n),password:p});
+  if(s.error)return toast(/already|registered/i.test(s.error.message)?'Неверный пароль для этого ника':'Ошибка: '+s.error.message);
+  if(!s.data.session)toast('Аккаунт создан, но вход не завершён: отключите Confirm email в Supabase')};
 $('bup').onclick=async()=>{const n=$('em').value.trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(n))return toast('Имя: 3–20 символов, только латиница, цифры и _');if($('pw').value.length<6)return toast('Пароль — минимум 6 символов');
   const{data,error}=await sb.auth.signUp({email:mailOf(n),password:$('pw').value});if(error)toast(/already|registered/i.test(error.message)?'Это имя уже занято':'Ошибка: '+error.message);else if(!data.session)toast('Регистрация не завершена: отключите Confirm email в Supabase')};
 document.querySelectorAll('#meth button').forEach(b=>b.onclick=()=>{method=b.dataset.m;document.querySelectorAll('#meth button').forEach(x=>x.classList.toggle('on',x===b));updM()});
