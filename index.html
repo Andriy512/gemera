@@ -50,7 +50,7 @@ svg{width:100%;height:auto;display:block}
   <div class="card"><h2>Курс акции GMR</h2><div id="chart"></div></div>
 
   <div class="card" id="login"><h2>Вход на сайт</h2>
-    <div class="row"><input id="em" type="email" placeholder="Почта"><input id="pw" type="password" placeholder="Пароль (от 6 символов)"></div>
+    <div class="row"><input id="em" placeholder="Имя (латиницей, например Nick_Name)" maxlength="40" autocomplete="username"><input id="pw" type="password" placeholder="Пароль (от 6 символов)"></div>
     <div class="row"><button class="btn" id="bin">Войти</button><button class="btn g" id="bup">Регистрация</button></div></div>
 
   <div class="card" id="buyc"><h2>Купить акции</h2>
@@ -138,7 +138,7 @@ function render(){
   ['buyc','sellc','minec'].forEach(i=>$(i).classList.toggle('hide',!U));
   $('t2').classList.toggle('hide',!ADM);if(!ADM)$('p2').classList.add('hide');
   const out=el('button','Выйти','btn s g');out.onclick=()=>sb.auth.signOut();
-  $('auth').replaceChildren(...(U?[document.createTextNode(U.email+' '),out]:[]));
+  $('auth').replaceChildren(...(U?[document.createTextNode(U.email.split('@')[0]+' '),out]:[]));
   const me=U&&U.id;
   const mine=[...R.filter(r=>r.uid===me).map(r=>({...r,k:'Покупка'})),...SL.filter(r=>r.uid===me).map(r=>({...r,k:'Вывод'}))].sort((a,b)=>b.created_at.localeCompare(a.created_at));
   $('mine').replaceChildren(table(['Тип','Ник','Вирты','Акции','Статус'],mine.map(r=>{const d=dm[r.id],ok=d&&d.status==='ok',b=r.k==='Покупка';return[r.k,r.nick,b?fmt(r.virts):(ok?fmt(d.virts):'—'),b?(ok?fmt(d.shares):'—'):fmt(r.shares),tag(d?d.status:'wait')]})));
@@ -175,8 +175,10 @@ async function chkAdmin(){ADM=false;if(U){const{data}=await sb.rpc('is_admin');A
 $('t1').onclick=()=>{$('p1').classList.remove('hide');$('p2').classList.add('hide');$('t1').classList.add('on');$('t2').classList.remove('on')};
 $('t2').onclick=()=>{$('p2').classList.remove('hide');$('p1').classList.add('hide');$('t2').classList.add('on');$('t1').classList.remove('on')};
 $('ov').onclick=()=>$('ov').classList.add('hide');
-$('bin').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)toast('Не удалось войти: '+error.message)};
-$('bup').onclick=async()=>{const{data,error}=await sb.auth.signUp({email:$('em').value.trim(),password:$('pw').value});if(error)toast(error.message);else if(!data.session)toast('Проверьте почту и подтвердите адрес, потом войдите')};
+const mailOf=v=>{v=v.trim();return v.includes('@')?v:v.toLowerCase()+'@gemera.site'};
+$('bin').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:mailOf($('em').value),password:$('pw').value});if(error)toast('Не удалось войти: неверное имя или пароль')};
+$('bup').onclick=async()=>{const n=$('em').value.trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(n))return toast('Имя: 3–20 символов, только латиница, цифры и _');if($('pw').value.length<6)return toast('Пароль — минимум 6 символов');
+  const{data,error}=await sb.auth.signUp({email:mailOf(n),password:$('pw').value});if(error)toast(/already|registered/i.test(error.message)?'Это имя уже занято':'Ошибка: '+error.message);else if(!data.session)toast('Регистрация не завершена: отключите Confirm email в Supabase')};
 document.querySelectorAll('#meth button').forEach(b=>b.onclick=()=>{method=b.dataset.m;document.querySelectorAll('#meth button').forEach(x=>x.classList.toggle('on',x===b));updM()});
 $('virts').oninput=est;$('sShares').oninput=sest;
 $('proof').onchange=async e=>{proof='';$('pprev').classList.add('hide');const f=e.target.files[0];if(!f)return;if(!/^image\//.test(f.type))return toast('Нужна картинка');try{proof=await compress(f)}catch(x){}if(!proof)return toast('Не удалось обработать скрин, попробуйте другой');$('pprev').src=proof;$('pprev').classList.remove('hide')};
